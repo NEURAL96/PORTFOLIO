@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sonika Bhardwaj | AI & ML Engineer</title>
+    <meta name="description" content="Sonika Bhardwaj's portfolio: AI and machine learning projects, experience, skills, and contact details.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -22,7 +23,7 @@
             --border: rgba(255, 255, 255, 0.1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
             background-color: var(--bg);
@@ -35,27 +36,61 @@
 
         /* --- CUSTOM CURSOR --- */
         .cursor-dot, .cursor-outline {
-            position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
+            display: none; position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
             border-radius: 50%; z-index: 9999; pointer-events: none;
         }
         .cursor-dot { width: 8px; height: 8px; background-color: var(--neon); }
         .cursor-outline { width: 40px; height: 40px; border: 1px solid var(--neon); transition: width 0.2s, height 0.2s; }
         body:hover .cursor-outline.hovered { width: 60px; height: 60px; background: rgba(34, 211, 238, 0.1); border-color: transparent; }
+        @media (hover: hover) and (pointer: fine) {
+            * { cursor: none; }
+            .cursor-dot, .cursor-outline { display: block; }
+        }
+
+        body.is-loading { overflow: hidden; }
+        .cinematic-loader {
+            position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
+            overflow: hidden; padding: 2rem; background: #050914; color: var(--text);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        .cinematic-loader::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse at 50% 42%, rgba(34, 211, 238, 0.12), transparent 42%),
+                linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+            background-size: auto, 42px 42px, 42px 42px;
+            mask-image: linear-gradient(to bottom, transparent, black 24%, black 76%, transparent);
+        }
+        .cinematic-loader.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
+        .cinematic-loader.is-exiting { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-skip {
+            position: absolute; top: 1.5rem; right: 5%; border: 1px solid var(--border);
+            background: rgba(3, 7, 18, 0.55); color: var(--text-dim); padding: 0.65rem 1rem;
+            font: 500 0.72rem 'Fira Code', monospace; letter-spacing: 0.08em; text-transform: uppercase;
+        }
+        .loader-skip:hover, .loader-skip:focus-visible { color: var(--neon); border-color: var(--neon); outline: none; }
+        .loader-content { position: relative; z-index: 1; width: min(100%, 520px); text-align: center; }
+        .loader-network { width: min(240px, 65vw); height: auto; margin-bottom: 2.5rem; overflow: visible; }
+        .network-edge {
+            fill: none; stroke: rgba(34, 211, 238, 0.42); stroke-width: 1.5;
+            stroke-dasharray: 160; stroke-dashoffset: 160; animation: network-draw 0.9s ease forwards;
+        }
+        .network-node { fill: #081522; stroke: var(--neon); stroke-width: 2; animation: node-pulse 1.8s ease-in-out infinite alternate; }
+        .network-core { fill: var(--neon); filter: drop-shadow(0 0 9px rgba(34, 211, 238, 0.9)); animation: core-pulse 1.25s ease-in-out infinite alternate; }
+        .loader-kicker { color: var(--neon); font: 500 0.7rem 'Fira Code', monospace; letter-spacing: 0.24em; text-transform: uppercase; }
+        .loader-title { margin-top: 1rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.055em; }
+        .loader-copy { margin-top: 1rem; color: var(--text-dim); font-size: 0.95rem; }
+        .loader-track { width: min(300px, 75vw); height: 2px; margin: 2.5rem auto 0; overflow: hidden; background: rgba(255,255,255,0.12); }
+        .loader-track span { display: block; width: 0; height: 100%; background: var(--neon); box-shadow: 0 0 14px var(--neon); animation: loader-progress 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+        @keyframes network-draw { to { stroke-dashoffset: 0; } }
+        @keyframes node-pulse { to { fill: var(--neon); filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.75)); } }
+        @keyframes core-pulse { to { r: 10; opacity: 0.65; } }
+        @keyframes loader-progress { to { width: 100%; } }
 
         /* --- CANVAS BG --- */
         #neural-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.4; }
-
-        /* --- LOADER --- */
-        .loader {
-            position: fixed; inset: 0; background: #000; z-index: 10000;
-            display: flex; justify-content: center; align-items: center; flex-direction: column;
-            transition: opacity 0.8s ease;
-        }
-        .loader.hidden { opacity: 0; pointer-events: none; }
-        .loader-text { font-family: 'Fira Code'; color: var(--neon); margin-bottom: 20px; letter-spacing: 2px; }
-        .loader-bar { width: 200px; height: 2px; background: #333; position: relative; overflow: hidden; }
-        .loader-progress { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--neon); animation: load 2s ease-in-out forwards; }
-        @keyframes load { to { width: 100%; } }
 
         /* --- SLIDING NAVIGATION --- */
         nav {
@@ -83,6 +118,8 @@
             min-height: 100vh; display: grid; grid-template-columns: 1fr 1.2fr;
             align-items: center; padding: 0 5%; gap: 3rem; position: relative; padding-top: 80px;
         }
+        .hero-left { display: flex; flex-direction: column; align-items: flex-start; }
+        .hero-left .btn-group { justify-content: flex-start; }
         .hero-left h1 {
             font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; margin-bottom: 1.5rem; font-weight: 700;
         }
@@ -96,17 +133,14 @@
         }
         
         .tagline { font-family: 'Fira Code'; color: var(--accent); margin-bottom: 2rem; display: block; }
-        .typing-cursor { border-right: 3px solid var(--neon); padding-right: 5px; animation: blinkCursor 0.7s infinite; }
-        @keyframes blinkCursor { 50% { border-color: transparent; } }
-
         /* --- FLIP CARD CONTAINER --- */
         .flip-container {
             width: 320px;
             height: 420px; /* Fixed height to accommodate card */
             margin: 0 auto 2rem auto;
             perspective: 1000px;
-            cursor: none;
         }
+        .flip-container:focus-visible { outline: 2px solid var(--neon); outline-offset: 6px; border-radius: 12px; }
 
         .flipper {
             position: relative;
@@ -217,7 +251,7 @@
         .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 2rem; }
         .submit-btn {
             background: transparent; border: 1px solid var(--neon); color: var(--neon); padding: 0.8rem 2rem;
-            font-family: 'Fira Code'; font-weight: 600; cursor: none; transition: 0.3s; text-transform: uppercase;
+            font-family: 'Fira Code'; font-weight: 600;  transition: 0.3s; text-transform: uppercase;
             text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;
         }
         .submit-btn:hover { background: var(--neon); color: black; box-shadow: 0 0 30px var(--neon); }
@@ -242,26 +276,23 @@
         .panel-status { min-height: 180px; }
         .cmd-input-line { display: flex; align-items: center; margin-top: 5px; }
         .cmd-prompt { color: var(--neon); margin-right: 8px; white-space: nowrap; }
-        .cmd-input { background: transparent; border: none; outline: none; color: white; font-family: 'Fira Code', monospace; font-size: 0.75rem; flex-grow: 1; caret-color: var(--neon); }
+        .cmd-input { background: transparent; border: none; outline: none; color: white; font-family: 'Fira Code', monospace; font-size: 0.75rem; flex-grow: 1; min-width: 0; width: 0; caret-color: var(--neon); }
         .term-output { color: #aaa; margin-bottom: 4px; white-space: pre-wrap; }
         .term-output.success { color: var(--success); }
         .term-output.error { color: #ef4444; }
         .term-output.info { color: var(--accent); }
-        .training-stats { display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--neon); }
-        .progress-track { width: 100%; height: 6px; background: #1f2937; border-radius: 3px; overflow: hidden; margin-top: 0.5rem; }
-        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px var(--success); }
-        .epoch-log { margin-top: 1rem; color: var(--text-dim); max-height: 100px; overflow-y: auto; }
-        .epoch-log div { margin-bottom: 2px; }
-        .log-success { color: var(--success); }
-        .status-line { display: flex; justify-content: space-between; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 2px; }
-        .blink { animation: blinkAnim 1s infinite; }
-        @keyframes blinkAnim { 50% { opacity: 0.3; } }
-
         /* --- SECTIONS --- */
         section { padding: 6rem 5%; position: relative; }
         .section-header { margin-bottom: 4rem; }
         .section-tag { font-family: 'Fira Code'; color: var(--neon); font-size: 0.9rem; margin-bottom: 1rem; display: block; }
         .section-title { font-size: 2.5rem; font-weight: 700; }
+        .scroll-reveal {
+            opacity: 0;
+            filter: blur(3px);
+            transition: opacity 0.65s ease, filter 0.65s ease;
+            transition-delay: var(--reveal-delay, 0ms);
+        }
+        .scroll-reveal.is-visible { opacity: 1; filter: blur(0); }
         .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
         .tilt-card {
             background: var(--glass); border: 1px solid var(--border); padding: 2rem; border-radius: 12px;
@@ -290,7 +321,8 @@
         .timeline-desc { font-size: 0.9rem; color: var(--text-dim); line-height: 1.6; }
 
         /* Portal Form */
-        .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .portal-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; align-items: center; }
+        .portal-grid > * { min-width: 0; }
         .input-group { margin-bottom: 2rem; position: relative; }
         .tech-input {
             width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border);
@@ -307,93 +339,135 @@
         .social-links { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
         .social-link {
             display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem;
-            background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px;
+            background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere;
             text-decoration: none; color: var(--text-dim); transition: all 0.3s; font-family: 'Fira Code'; font-size: 0.85rem;
         }
         .social-link:hover { border-color: var(--neon); color: var(--neon); background: rgba(34, 211, 238, 0.05); transform: translateX(8px); }
         .social-link svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
 
-        /* Status Bar */
-        .status-bar {
-            position: fixed; bottom: 0; width: 100%; background: rgba(0,0,0,0.9); border-top: 1px solid var(--border);
-            padding: 0.5rem 2rem; display: flex; justify-content: space-between; font-family: 'Fira Code';
-            font-size: 0.7rem; color: var(--text-dim); z-index: 100; backdrop-filter: blur(5px);
-        }
-
         @media (max-width: 900px) {
             .hero { grid-template-columns: 1fr; text-align: center; padding-top: 100px; gap: 2rem; }
+            .hero-left { align-items: center; }
+            .hero-left .btn-group { justify-content: center; }
             .dashboard-grid { grid-template-columns: 1fr; }
             .panel-interactive { grid-column: span 1; }
             .flip-container { width: 280px; margin-bottom: 1rem; }
             .portal-grid { grid-template-columns: 1fr; }
-            .nav-links { display: none; }
+            nav { padding: 1rem 4%; }
+            .nav-links { gap: 0.8rem; }
+            .nav-links a { font-size: 0.7rem; }
             .btn-group { justify-content: center; }
+        }
+        @media (max-width: 420px) {
+            .nav-links { gap: 0.45rem; }
+            .nav-links a { font-size: 0.58rem; }
+            .logo { font-size: 1.15rem; }
+            .grid-container { grid-template-columns: minmax(0, 1fr); }
+            .cinematic-loader { padding: 1.5rem; }
+            .loader-skip { top: 1rem; right: 1rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
-<body>
-
+<body id="top">
+    <div class="cinematic-loader" id="cinematic-loader" role="region" aria-label="Portfolio loading intro" aria-live="polite">
+        <button class="loader-skip" id="loader-skip" type="button">Skip intro</button>
+        <div class="loader-content">
+            <svg class="loader-network" viewBox="0 0 240 120" aria-hidden="true">
+                <path class="network-edge" d="M20 22 C65 22 72 60 120 60"/>
+                <path class="network-edge" d="M20 60 H120"/>
+                <path class="network-edge" d="M20 98 C65 98 72 60 120 60"/>
+                <path class="network-edge" d="M120 60 C168 60 175 22 220 22"/>
+                <path class="network-edge" d="M120 60 H220"/>
+                <path class="network-edge" d="M120 60 C168 60 175 98 220 98"/>
+                <circle class="network-node" cx="20" cy="22" r="4"/>
+                <circle class="network-node" cx="20" cy="60" r="4"/>
+                <circle class="network-node" cx="20" cy="98" r="4"/>
+                <circle class="network-node" cx="220" cy="22" r="4"/>
+                <circle class="network-node" cx="220" cy="60" r="4"/>
+                <circle class="network-node" cx="220" cy="98" r="4"/>
+                <circle class="network-core" cx="120" cy="60" r="7"/>
+            </svg>
+            <p class="loader-kicker">Sonika Bhardwaj · AI &amp; ML Engineer</p>
+            <h2 class="loader-title" id="loader-title">From data<br>to decisions.</h2>
+            <p class="loader-copy">Machine learning, thoughtful systems, real-world ideas.</p>
+            <div class="loader-track" aria-hidden="true"><span></span></div>
+        </div>
+    </div>
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
     <canvas id="neural-canvas"></canvas>
 
-    <!-- Loader -->
-    <div class="loader" id="loader">
-        <div class="loader-text">INITIALIZING NEURAL INTERFACE...</div>
-        <div class="loader-bar"><div class="loader-progress"></div></div>
-    </div>
-
     <nav>
-        <a href="#" class="logo hover-target">SONIKA<span>.AI</span></a>
+        <a href="#top" class="logo hover-target">SONIKA<span>.AI</span></a>
         <div class="nav-links">
             <a href="#about" class="hover-target">/ABOUT</a>
             <a href="#experience" class="hover-target">/EXPERIENCE</a>
             <a href="#projects" class="hover-target">/PROJECTS</a>
-            <a href="#portal" class="hover-target">/PORTAL</a>
+            <a href="#portal" class="hover-target">/CONTACT</a>
         </div>
     </nav>
 
     <main>
         <!-- Hero Section -->
-        <section class="hero">
+        <section class="hero" id="about">
             <div class="hero-left">
-                
-                <!-- FLIP CARD CONTAINER -->
-                <div class="flip-container hover-target" id="flipCard">
+
+                <span class="tagline">Machine learning · computer vision · data analysis</span>
+                <h1>Hi, I'm Sonika.<br><span class="gradient-text">AI &amp; ML engineer</span></h1>
+                <p style="color: var(--text-dim); max-width: 500px; line-height: 1.6;">
+                    I build Python projects in AI and automation. Recent work includes HEART AI, a desktop assistant, and EchoGram AI, an Instagram DM reply tool. I'm looking for an entry-level role where I can keep learning and contribute.
+                </p>
+
+                <!-- BUTTONS WITH DOWNLOAD RESUME -->
+                <div class="btn-group">
+                    <a href="#projects" class="submit-btn hover-target">VIEW PROJECTS</a>
+
+                    <!-- DOWNLOAD RESUME BUTTON -->
+                    <a href="Sonika_Bhardwaj_Resume.pdf" download class="submit-btn secondary hover-target">
+                        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                        RESUME
+                    </a>
+
+                    <!-- UPDATED EMAIL FROM RESUME -->
+                    <a href="mailto:sonikabhardwaj.aiml@gmail.com" class="submit-btn secondary hover-target">EMAIL ME</a>
+                </div>
+
+                <div class="flip-container hover-target" id="flipCard" role="button" tabindex="0" aria-pressed="false" aria-label="Show Sonika's profile card">
                     <div class="flipper">
-                        
-                        <!-- FRONT: DEVELOPER PHOTO -->
                         <div class="front">
                             <img src="profile.jpg" alt="Sonika Bhardwaj" class="developer-photo">
-                            <div class="click-hint">[ CLICK TO REVEAL ID ]</div>
+                            <div class="click-hint">[ CLICK TO VIEW PROFILE ]</div>
                         </div>
-
-                        <!-- BACK: ID CARD (DROPS DOWN) -->
                         <div class="back id-card">
                             <div class="id-header">
-                                <span class="id-badge">AI ENGINEER</span>
-                                <span style="font-family:'Fira Code'; font-size:0.6rem; color:var(--text-dim);">ID: SB-2026-AI</span>
+                                <span class="id-badge">AI &amp; ML</span>
+                                <span style="font-family:'Fira Code'; font-size:0.6rem; color:var(--text-dim);">SONIKA BHARDWAJ</span>
                             </div>
-                            
                             <img src="profile.jpg" alt="Sonika Bhardwaj" class="id-photo-small">
-                            
                             <div class="id-field">
-                                <span class="id-label">Designation</span>
-                                <span class="id-value" id="id-name"></span>
+                                <span class="id-label">Name</span>
+                                <span class="id-value" id="id-name">Sonika Bhardwaj</span>
                             </div>
                             <div class="id-field">
-                                <span class="id-label">Specialization</span>
-                                <span class="id-value" id="id-occupation"></span>
+                                <span class="id-label">Focus</span>
+                                <span class="id-value" id="id-occupation">AI &amp; ML Engineer | Data Analyst</span>
                             </div>
                             <div class="id-field">
-                                <span class="id-label">System Status</span>
-                                <span class="id-value" id="id-status"></span>
+                                <span class="id-label">Availability</span>
+                                <span class="id-value" id="id-status"><span class="id-status-dot"></span>Open to work</span>
                             </div>
-
                             <div class="id-expanded-content">
                                 <div class="exp-section">
                                     <div class="exp-title">Education</div>
-                                    <div class="exp-text">B.Tech CSE (AI & ML) | KIPM College<br>SGPA: 7.18 | 2026</div>
+                                    <div class="exp-text">B.Tech CSE (AI &amp; ML) | KIPM College<br>SGPA: 7.18 | 2026</div>
                                 </div>
                                 <div class="exp-section">
                                     <div class="exp-title">Experience</div>
@@ -408,33 +482,12 @@
                                     </div>
                                 </div>
                                 <div class="exp-section">
-                                    <div class="exp-title">Target Roles</div>
+                                    <div class="exp-title">Looking for</div>
                                     <div class="exp-text">Data Analyst | AI/ML Intern | Python Dev</div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
-                </div>
-                
-                <span class="tagline">// BUILDING INTELLIGENT FUTURES</span>
-                <h1>HI, I'M <br><span class="gradient-text typing-cursor" id="typewriter"></span></h1>
-                <p style="color: var(--text-dim); max-width: 500px; line-height: 1.6;">
-                    B.Tech CSE (AI & ML) graduate with hands-on experience in Python, TensorFlow, NLP and Computer Vision. Seeking entry-level opportunities in Data Analytics & AI/ML.
-                </p>
-                
-                <!-- BUTTONS WITH DOWNLOAD RESUME -->
-                <div class="btn-group">
-                    <a href="#projects" class="submit-btn hover-target">VIEW PROJECTS</a>
-                    
-                    <!-- DOWNLOAD RESUME BUTTON -->
-                    <a href="Sonika_Bhardwaj_Resume.pdf" download class="submit-btn secondary hover-target">
-                        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-                        RESUME
-                    </a>
-                    
-                    <!-- UPDATED EMAIL FROM RESUME -->
-                    <a href="mailto:sonikabhardwaj.aiml@gmail.com" class="submit-btn secondary hover-target">EMAIL ME</a>
                 </div>
             </div>
 
@@ -442,55 +495,39 @@
             <div class="dashboard-grid">
                 <div class="term-panel panel-interactive">
                     <div class="term-header">
-                        <span>recruiter_access — interactive</span>
-                        <span style="color: var(--success)">● LIVE</span>
+                        <span>portfolio_terminal</span>
+                        <span style="color: var(--success)">● READY</span>
                     </div>
-                    <div class="term-body" id="interactive-term" onclick="document.getElementById('user-cmd-input').focus()">
-                        <div class="term-output info">Welcome to Sonika's Portfolio Terminal v5.0</div>
+                    <div class="term-body" id="interactive-term">
+                        <div class="term-output info">Welcome to Sonika's portfolio terminal.</div>
                         <div class="term-output">Type <span style="color:var(--neon)">'help'</span> for available commands.</div>
                         <div class="term-output" style="margin-bottom:8px;">─────────────────────────────────</div>
                         <div id="term-history"></div>
                         <div class="cmd-input-line">
-                            <span class="cmd-prompt">recruiter@sonika:~$</span>
-                            <input type="text" id="user-cmd-input" class="cmd-input" autocomplete="off" spellcheck="false" autofocus>
+                            <span class="cmd-prompt">sonika@portfolio:~$</span>
+                            <input type="text" id="user-cmd-input" class="cmd-input" autocomplete="off" spellcheck="false" aria-label="Portfolio terminal command">
                         </div>
                     </div>
                 </div>
 
                 <div class="term-panel panel-training">
                     <div class="term-header">
-                        <span>model_training_v3.py</span>
-                        <span class="blink" style="color: var(--warning)">◉ RUNNING</span>
+                        <span>tools_and_technologies</span>
                     </div>
                     <div class="term-body">
-                        <div class="training-stats">
-                            <span>EPOCH: <span id="epoch-num">14</span>/100</span>
-                            <span>ACC: <span id="acc-val">0.87</span></span>
-                        </div>
-                        <div class="progress-track">
-                            <div class="progress-fill" id="train-progress" style="width: 14%"></div>
-                        </div>
-                        <div class="epoch-log" id="train-log">
-                            <div>[12] loss: 0.3421 - acc: 0.8412</div>
-                            <div>[13] loss: 0.3105 - acc: 0.8598</div>
-                            <div class="log-success">[14] loss: 0.2844 - acc: 0.8721 ✓</div>
-                        </div>
+                        <p class="term-output">Python · TensorFlow · OpenCV</p>
+                        <p class="term-output">Pandas · NumPy · SQL</p>
+                        <p class="term-output">Power BI · Excel · Java</p>
                     </div>
                 </div>
 
                 <div class="term-panel panel-status">
                     <div class="term-header">
-                        <span>sys_monitor</span>
-                        <span>GPU: RTX 4090</span>
+                        <span>selected_projects</span>
                     </div>
-                    <div class="term-body" id="sys-status">
-                        <div class="status-line"><span>CPU_USAGE</span> <span id="cpu-val" style="color: var(--neon)">24%</span></div>
-                        <div class="status-line"><span>RAM_ALLOC</span> <span id="ram-val" style="color: var(--accent)">12.4GB</span></div>
-                        <div class="status-line"><span>VRAM_TEMP</span> <span id="temp-val" style="color: var(--warning)">68°C</span></div>
-                        <div class="status-line"><span>NET_UPLINK</span> <span style="color: var(--success)">STABLE</span></div>
-                        <div style="margin-top: 10px; font-size: 0.65rem; color: #555;" id="sys-log">
-                            > Optimizing tensor cores...<br>> Garbage collection triggered<br>> Syncing weights to cloud...
-                        </div>
+                    <div class="term-body">
+                        <p class="term-output">HEART AI Virtual Assistant</p>
+                        <p class="term-output">EchoGram AI</p>
                     </div>
                 </div>
             </div>
@@ -499,8 +536,8 @@
         <!-- Experience Section -->
         <section id="experience">
             <div class="section-header">
-                <span class="section-tag">01 // WORK EXPERIENCE</span>
-                <h2 class="section-title">Professional Journey</h2>
+                <span class="section-tag">01 // EXPERIENCE</span>
+                <h2 class="section-title">Experience</h2>
             </div>
             <div class="intro-card tilt-card hover-target" style="padding: 3rem;">
                 <div class="card-content">
@@ -508,7 +545,7 @@
                         <div class="timeline-role">AI/ML Engineer — Summer Internship</div>
                         <div class="timeline-company">RemoDesk Technologies (Remote)</div>
                         <div class="timeline-date">15 Nov 2024 — 15 Feb 2025</div>
-                        <div class="timeline-desc">Completed 90-day internship with hands-on exposure to industrial AI/ML projects including machine learning and computer vision applications.</div>
+                        <div class="timeline-desc">Worked on industrial AI/ML projects, including machine learning and computer vision applications.</div>
                     </div>
                     <div class="timeline-item" style="margin-bottom: 0;">
                         <div class="timeline-role">AI/ML Engineer Intern</div>
@@ -529,23 +566,16 @@
             <div class="grid-container">
                 <div class="tilt-card hover-target">
                     <div class="card-content">
-                        <h3 class="card-title">Rice Disease Classifier</h3>
-                        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">Image classification model to identify rice diseases using Kaggle dataset. Achieved ~100% accuracy and evaluated for overfitting.</p>
-                        <div class="tech-stack"><span>Python</span><span>TensorFlow</span><span>MobileNetV3</span><span>CV</span></div>
+                        <h3 class="card-title">HEART AI Virtual Assistant</h3>
+                        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">A Python desktop-assistant project focused on voice interaction, conversational AI, persistent memory, system monitoring, and desktop automation.</p>
+                        <div class="tech-stack"><span>Python</span><span>Gemini</span><span>OpenRouter</span><span>LiveKit</span><span>PyAutoGUI</span></div>
                     </div>
                 </div>
                 <div class="tilt-card hover-target">
                     <div class="card-content">
-                        <h3 class="card-title">YouTube Sentiment Analysis</h3>
-                        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">Analyzed YouTube comments for positive, negative and neutral sentiment using YouTube Data API and Sentiment Intensity Analyzer.</p>
-                        <div class="tech-stack"><span>Python</span><span>NLP</span><span>YouTube API</span><span>Sentiment</span></div>
-                    </div>
-                </div>
-                <div class="tilt-card hover-target">
-                    <div class="card-content">
-                        <h3 class="card-title">MNIST Digit Classification</h3>
-                        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">Deep learning model for handwritten digit classification using MNIST dataset including training, evaluation and prediction pipeline.</p>
-                        <div class="tech-stack"><span>Python</span><span>Deep Learning</span><span>TensorFlow</span></div>
+                        <h3 class="card-title">EchoGram AI</h3>
+                        <p style="color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1rem;">A Python assistant that listens for Instagram text DMs and sends concise, context-aware replies using Ollama or a hosted OpenAI-compatible model. Recent conversation context is stored locally.</p>
+                        <div class="tech-stack"><span>Python</span><span>aiograpi</span><span>asyncio</span><span>Ollama</span><span>JSON</span></div>
                     </div>
                 </div>
             </div>
@@ -554,8 +584,8 @@
         <!-- Skills Section -->
         <section id="skills" style="background: rgba(17,24,39,0.3);">
             <div class="section-header">
-                <span class="section-tag">03 // CAPABILITIES</span>
-                <h2 class="section-title">Technical Arsenal</h2>
+                <span class="section-tag">03 // SKILLS</span>
+                <h2 class="section-title">Technical Skills</h2>
             </div>
             <div class="grid-container">
                 <div class="tilt-card hover-target">
@@ -589,27 +619,25 @@
         <section id="portal">
             <div class="portal-grid">
                 <div>
-                    <span class="section-tag">04 // UPLINK</span>
-                    <h2 class="section-title">Secure Portal</h2>
+                    <span class="section-tag">04 // CONTACT</span>
+                    <h2 class="section-title">Get in touch</h2>
                     <p style="color: var(--text-dim); margin-top: 1rem; line-height: 1.6;">
-                        > CHANNEL STATUS: OPEN<br>> ENCRYPTION: ENABLED<br><br>
-                        Recruiters and collaborators may transmit data packets below. 
-                        Response latency typically < 24h.
+                        For roles, collaborations, or questions, send me a message or reach out directly.
                     </p>
                     
                     <!-- CLICKABLE SOCIAL LINKS WITH REAL SVG ICONS -->
                     <div class="social-links">
-                        <a href="mailto:rajsonika80@gmail.com" class="social-link hover-target" target="_blank">
+                        <a href="mailto:sonikabhardwaj.aiml@gmail.com" class="social-link hover-target">
                             <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                            rajsonika80@gmail.com
+                            sonikabhardwaj.aiml@gmail.com
                         </a>
                         <a href="https://www.linkedin.com/in/sonika-bhardwaj-726800300" class="social-link hover-target" target="_blank" rel="noopener noreferrer">
                             <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
                             linkedin.com/in/sonika-bhardwaj
                         </a>
-                        <a href="https://github.com/Sonika-Bhardwaj-source" class="social-link hover-target" target="_blank" rel="noopener noreferrer">
+                        <a href="https://github.com/NEURAL96" class="social-link hover-target" target="_blank" rel="noopener noreferrer">
                             <svg viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-                            github.com/Sonika-Bhardwaj-source
+                            github.com/NEURAL96
                         </a>
                         <a href="tel:+918178207017" class="social-link hover-target">
                             <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
@@ -622,115 +650,125 @@
                 <form class="tilt-card" id="email-form">
                     <div class="card-content">
                         <div class="input-group">
-                            <input type="text" class="tech-input hover-target" id="mail-name" placeholder=" " required>
-                            <label class="tech-label">SENDER_ID</label>
+                            <input type="text" class="tech-input hover-target" id="mail-name" name="name" placeholder=" " autocomplete="name" required>
+                            <label class="tech-label" for="mail-name">Your name</label>
                         </div>
                         <div class="input-group">
-                            <input type="email" class="tech-input hover-target" id="mail-email" placeholder=" " required>
-                            <label class="tech-label">RETURN_ADDRESS</label>
+                            <input type="email" class="tech-input hover-target" id="mail-email" name="email" placeholder=" " autocomplete="email" required>
+                            <label class="tech-label" for="mail-email">Your email</label>
                         </div>
                         <div class="input-group">
-                            <textarea class="tech-input hover-target" id="mail-message" rows="3" placeholder=" " required></textarea>
-                            <label class="tech-label">PAYLOAD_DATA</label>
+                            <textarea class="tech-input hover-target" id="mail-message" name="message" rows="3" placeholder=" " required></textarea>
+                            <label class="tech-label" for="mail-message">Your message</label>
                         </div>
-                        <a href="#" class="submit-btn hover-target" style="width:100%; justify-content:center;" onclick="buildMailto()">INITIALIZE HANDSHAKE</a>
+                        <button type="submit" class="submit-btn hover-target" style="width:100%; justify-content:center;">Send message</button>
+                        <p style="color: var(--text-dim); font-size: 0.75rem; margin-top: 1rem;">This opens your email app so you can review and send the message.</p>
                     </div>
                 </form>
             </div>
         </section>
     </main>
 
-    <div class="status-bar">
-        <span>SYS.STATUS: ONLINE</span>
-        <span id="coords">X:0000 Y:0000</span>
-        <span id="clock">00:00:00 UTC</span>
-    </div>
-
     <script>
-        // --- LOADER ---
+        // --- CINEMATIC INTRO ---
+        const cinematicLoader = document.getElementById('cinematic-loader');
+        const loaderSections = document.querySelectorAll('nav, main');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const loaderStartTime = performance.now();
+        let loaderDismissed = false;
+        let loaderMinimumTimer;
+
+        function dismissLoader() {
+            if (loaderDismissed) return;
+            loaderDismissed = true;
+            clearTimeout(loaderMinimumTimer);
+            clearTimeout(loaderSafetyTimer);
+            cinematicLoader.classList.remove('is-active');
+            cinematicLoader.classList.add('is-exiting');
+            document.body.classList.remove('is-loading');
+            loaderSections.forEach((section) => section.removeAttribute('inert'));
+            window.setTimeout(() => cinematicLoader.remove(), 650);
+        }
+
+        const loaderSafetyTimer = window.setTimeout(dismissLoader, reducedMotion ? 700 : 2600);
+        document.body.classList.add('is-loading');
+        loaderSections.forEach((section) => section.setAttribute('inert', ''));
+        cinematicLoader.classList.add('is-active');
+        document.getElementById('loader-skip').addEventListener('click', dismissLoader);
         window.addEventListener('load', () => {
-            setTimeout(() => {
-                document.getElementById('loader').classList.add('hidden');
-                startIdCardTyping();
-            }, 2800);
-        });
+            if (loaderDismissed) return;
+            const minimumDuration = reducedMotion ? 250 : 1250;
+            loaderMinimumTimer = window.setTimeout(
+                dismissLoader,
+                Math.max(0, minimumDuration - (performance.now() - loaderStartTime))
+            );
+        }, { once: true });
 
         // --- FLIP LOGIC ---
         const flipCard = document.getElementById('flipCard');
-        flipCard.addEventListener('click', () => {
+        function toggleFlipCard() {
             flipCard.classList.toggle('flipped');
+            flipCard.setAttribute('aria-pressed', flipCard.classList.contains('flipped'));
+        }
+        flipCard.addEventListener('click', toggleFlipCard);
+        flipCard.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleFlipCard();
+            }
         });
 
-        // --- ID CARD ONE-TIME TYPING ---
-        function startIdCardTyping() {
-            const fields = [
-                { el: document.getElementById('id-name'), text: "Sonika Bhardwaj", delay: 0 },
-                { el: document.getElementById('id-occupation'), text: "AI & ML Engineer | Data Analyst", delay: 800 },
-                { el: document.getElementById('id-status'), text: '<span class="id-status-dot"></span>OPEN TO WORK', delay: 1800 }
-            ];
-            fields.forEach(({ el, text, delay }) => {
-                setTimeout(() => {
-                    if (text.includes('<')) { el.innerHTML = text; }
-                    else {
-                        let i = 0;
-                        const interval = setInterval(() => {
-                            el.textContent += text.charAt(i); i++;
-                            if (i >= text.length) clearInterval(interval);
-                        }, 40);
-                    }
-                }, delay);
-            });
-        }
-
-        // --- HERO TYPING EFFECT ---
-        const typeEl = document.getElementById('typewriter');
-        const phrases = ["Sonika Bhardwaj.", "an AI Engineer.", "a Data Analyst.", "a Problem Solver."];
-        let pIdx = 0, cIdx = 0, isDel = false;
-        function typeLoop() {
-            const word = phrases[pIdx];
-            typeEl.textContent = isDel ? word.substring(0, cIdx--) : word.substring(0, cIdx++);
-            if (!isDel && cIdx === word.length) { isDel = true; setTimeout(typeLoop, 2500); }
-            else if (isDel && cIdx === 0) { isDel = false; pIdx = (pIdx + 1) % phrases.length; setTimeout(typeLoop, 500); }
-            else { setTimeout(typeLoop, isDel ? 50 : 100); }
-        }
-        typeLoop();
-
-        // --- DIRECT MAILTO FORM BUILDER (UPDATED EMAIL) ---
-        function buildMailto() {
-            const name = document.getElementById('mail-name').value;
-            const email = document.getElementById('mail-email').value;
-            const message = document.getElementById('mail-message').value;
-            if (!name || !email || !message) { alert('All fields are required for transmission.'); return false; }
+        // --- CONTACT FORM ---
+        const emailForm = document.getElementById('email-form');
+        const nameInput = document.getElementById('mail-name');
+        const messageInput = document.getElementById('mail-message');
+        [nameInput, messageInput].forEach((input) => {
+            input.addEventListener('input', () => input.setCustomValidity(''));
+        });
+        emailForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const name = nameInput.value.trim();
+            const email = document.getElementById('mail-email').value.trim();
+            const message = messageInput.value.trim();
+            const emptyField = !name ? nameInput : !message ? messageInput : null;
+            if (emptyField) {
+                emptyField.setCustomValidity('Please enter a non-empty value.');
+                emptyField.reportValidity();
+                return;
+            }
             const subject = encodeURIComponent(`Portfolio Contact from ${name}`);
             const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-            window.location.href = `mailto:rajsonika80@gmail.com?subject=${subject}&body=${body}`;
-            return false;
-        }
+            window.location.href = `mailto:sonikabhardwaj.aiml@gmail.com?subject=${subject}&body=${body}`;
+        });
 
         // --- INTERACTIVE TERMINAL ---
         const cmdInput = document.getElementById('user-cmd-input');
         const termHistory = document.getElementById('term-history');
         const termBody = document.getElementById('interactive-term');
         const terminalCommands = {
-            help: { output: `Available Commands:\n  about     → Learn about Sonika\n  skills    → List technical stack\n  projects  → View featured projects\n  experience→ Work history\n  contact   → Get contact info\n  resume    → Download resume link\n  clear     → Clear terminal`, type: 'info' },
+            help: { output: `Available commands:\n  about      About Sonika\n  skills     Technical skills\n  projects   Featured projects\n  heart      HEART AI details\n  echogram   EchoGram AI details\n  experience Work history\n  contact    Contact details\n  resume     Resume download info\n  clear      Clear terminal`, type: 'info' },
             about: { output: `👤 Sonika Bhardwaj\n   B.Tech CSE (AI & ML) | KIPM College\n   SGPA: 7.18 | Graduating 2026\n   \n   Hands-on experience in Python, ML, NLP,\n   Computer Vision & Data Analytics.\n   Currently seeking entry-level AI/ML roles.`, type: 'info' },
             skills: { output: `⚡ TECHNICAL STACK:\n   Languages:  Python, SQL, Java\n   AI/ML:      TensorFlow, OpenCV, NLP, CV\n   Data:       Pandas, NumPy, Power BI, Excel\n   Tools:      Git, Kaggle, Colab, Jupyter`, type: 'info' },
-            projects: { output: `📦 PROJECTS:\n   1. Rice Disease Classifier (CV/TensorFlow)\n   2. YouTube Sentiment Analysis (NLP/API)\n   3. MNIST Digit Classification (Deep Learning)\n   \n   Scroll down or visit /projects section.`, type: 'info' },
-            experience: { output: `💼 EXPERIENCE:\n   AI/ML Engineer Intern\n   RemoDesk Technologies (Remote)\n   Nov 2024 - Feb 2025 (90 days)\n   \n   Industrial AI/ML projects, CV applications\n   and agriculture AI solutions.`, type: 'info' },
-            contact: { output: `📬 CONTACT:\n   Email:    rajsonika80@gmail.com\n   LinkedIn: linkedin.com/in/sonika-bhardwaj\n   GitHub:   github.com/Sonika-Bhardwaj-source\n   Phone:    +91 8178207017`, type: 'success' },
-            resume: { output: `📄 Resume download initiated...\n   → Check your downloads folder\n   Or visit the RESUME button in hero section.`, type: 'success' },
+            projects: { output: `FEATURED PROJECTS:\n   1. HEART AI Virtual Assistant\n   2. EchoGram AI\n\nUse 'heart' or 'echogram' for details.`, type: 'info' },
+            heart: { output: `HEART AI VIRTUAL ASSISTANT\nPython desktop assistant focused on voice interaction,\nconversational AI, persistent memory, system monitoring,\nand desktop automation.\nStack: Gemini, OpenRouter, LiveKit, PyAutoGUI.`, type: 'info' },
+            echogram: { output: `ECHOGRAM AI\nReal-time Instagram text-DM assistant with\ncontext-aware AI replies and local conversation memory.\nSupports Ollama and hosted OpenAI-compatible providers.`, type: 'info' },
+            experience: { output: `EXPERIENCE:\n   AI/ML internships at RemoDesk Technologies\n   Sep 2024 - Feb 2025\n   Work touched on computer vision, agriculture,\n   and YouTube sentiment analysis.`, type: 'info' },
+            contact: { output: `CONTACT:\n   Email:    sonikabhardwaj.aiml@gmail.com\n   LinkedIn: linkedin.com/in/sonika-bhardwaj\n   GitHub:   github.com/NEURAL96\n   Phone:    +91 8178207017`, type: 'success' },
+            resume: { output: `Use the RESUME button above to download the PDF.`, type: 'success' },
             clear: { output: '__CLEAR__', type: 'special' }
         };
         cmdInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 const rawCmd = cmdInput.value.trim();
                 const cmd = rawCmd.toLowerCase();
-                const cmdLine = document.createElement('div');
-                cmdLine.className = 'term-output';
-                cmdLine.innerHTML = `<span style="color:var(--neon)">recruiter@sonika:~$</span> ${rawCmd}`;
-                termHistory.appendChild(cmdLine);
-                if (cmd === 'clear') { termHistory.innerHTML = ''; }
-                else if (terminalCommands[cmd]) {
+                if (rawCmd) {
+                    const cmdLine = document.createElement('div');
+                    cmdLine.className = 'term-output';
+                    cmdLine.textContent = `sonika@portfolio:~$ ${rawCmd}`;
+                    termHistory.appendChild(cmdLine);
+                }
+                if (cmd === 'clear') { termHistory.replaceChildren(); }
+                else if (Object.prototype.hasOwnProperty.call(terminalCommands, cmd)) {
                     const response = document.createElement('div');
                     response.className = `term-output ${terminalCommands[cmd].type}`;
                     response.textContent = terminalCommands[cmd].output;
@@ -747,33 +785,6 @@
         });
         termBody.addEventListener('click', () => cmdInput.focus());
 
-        // --- MODEL TRAINING SIMULATION ---
-        let epoch = 14;
-        setInterval(() => {
-            epoch = (epoch % 100) + 1;
-            const acc = (0.7 + Math.random() * 0.25).toFixed(4);
-            const loss = (0.5 - (epoch/200)).toFixed(4);
-            document.getElementById('epoch-num').innerText = epoch;
-            document.getElementById('acc-val').innerText = acc;
-            document.getElementById('train-progress').style.width = epoch + '%';
-            const log = document.getElementById('train-log');
-            const newLine = document.createElement('div');
-            newLine.innerHTML = `[${epoch}] loss: ${loss} - acc: ${acc}`;
-            if(parseFloat(acc) > 0.9) newLine.classList.add('log-success');
-            log.appendChild(newLine);
-            log.scrollTop = log.scrollHeight;
-            if(log.children.length > 8) log.removeChild(log.firstChild);
-        }, 800);
-
-        // --- LIVE SYSTEM STATUS ---
-        setInterval(() => {
-            document.getElementById('cpu-val').innerText = (20 + Math.random() * 30).toFixed(0) + '%';
-            document.getElementById('ram-val').innerText = (10 + Math.random() * 6).toFixed(1) + 'GB';
-            document.getElementById('temp-val').innerText = (60 + Math.random() * 15).toFixed(0) + '°C';
-        }, 1000);
-        const sysLogs = ["> Optimizing tensor cores...", "> Garbage collection triggered", "> Syncing weights to cloud...", "> Validating gradients...", "> Memory defrag complete"];
-        setInterval(() => { document.getElementById('sys-log').innerHTML = "> " + sysLogs[Math.floor(Math.random() * sysLogs.length)]; }, 2500);
-
         // --- CUSTOM CURSOR & TILT ---
         const cursorDot = document.querySelector('.cursor-dot');
         const cursorOutline = document.querySelector('.cursor-outline');
@@ -781,13 +792,8 @@
         window.addEventListener('mousemove', (e) => {
             cursorDot.style.left = e.clientX + 'px';
             cursorDot.style.top = e.clientY + 'px';
-            cursorOutline.animate({ left: e.clientX + 'px', top: e.clientY + 'px' }, { duration: 500, fill: "forwards" });
-            document.getElementById('coords').innerText = `X:${e.clientX.toString().padStart(4,'0')} Y:${e.clientY.toString().padStart(4,'0')}`;
-            document.querySelectorAll('.tilt-card').forEach(card => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-            });
+            cursorOutline.style.left = e.clientX + 'px';
+            cursorOutline.style.top = e.clientY + 'px';
         });
         hoverTargets.forEach(el => {
             el.addEventListener('mouseenter', () => cursorOutline.classList.add('hovered'));
@@ -797,33 +803,67 @@
             card.addEventListener('mousemove', (e) => {
                 const rect = card.getBoundingClientRect();
                 const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
                 const centerX = rect.width / 2; const centerY = rect.height / 2;
                 card.style.transform = `perspective(1000px) rotateX(${((y-centerY)/centerY)*-5}deg) rotateY(${((x-centerX)/centerX)*5}deg)`;
             });
             card.addEventListener('mouseleave', () => card.style.transform = `perspective(1000px) rotateX(0) rotateY(0)`);
         });
 
-        // --- CLOCK ---
-        setInterval(() => { document.getElementById('clock').innerText = new Date().toISOString().split('T')[1].split('.')[0] + " UTC"; }, 1000);
+        // --- SCROLL REVEALS ---
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+            const revealTargets = document.querySelectorAll('.section-header, .timeline-item, .grid-container > .tilt-card, #portal .portal-grid > *');
+            revealTargets.forEach((element, index) => {
+                element.classList.add('scroll-reveal');
+                element.style.setProperty('--reveal-delay', `${(index % 3) * 90}ms`);
+                revealObserver.observe(element);
+            });
+        }
 
         // --- NEURAL CANVAS ---
         const canvas = document.getElementById('neural-canvas');
         const ctx = canvas.getContext('2d');
-        let particles = [];
-        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        window.addEventListener('resize', resizeCanvas); resizeCanvas();
-        class Particle {
-            constructor() { this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; this.size=Math.random()*2; }
-            update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1; }
-            draw() { ctx.fillStyle='rgba(34,211,238,0.5)'; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); }
+        if (ctx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const particles = [];
+            function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            window.addEventListener('resize', resizeCanvas); resizeCanvas();
+            class Particle {
+                constructor() { this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; this.size=Math.random()*2; }
+                update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1; }
+                draw() { ctx.fillStyle='rgba(34,211,238,0.5)'; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); }
+            }
+            for(let i=0;i<80;i++) particles.push(new Particle());
+            function animateCanvas() {
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                particles.forEach((particle, index) => {
+                    particle.update();
+                    particle.draw();
+                    for (let nextIndex = index + 1; nextIndex < particles.length; nextIndex++) {
+                        const next = particles[nextIndex];
+                        const distance = Math.hypot(particle.x - next.x, particle.y - next.y);
+                        if (distance < 150) {
+                            ctx.strokeStyle = `rgba(34,211,238,${0.1 * (1 - distance / 150)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(particle.x, particle.y);
+                            ctx.lineTo(next.x, next.y);
+                            ctx.stroke();
+                        }
+                    }
+                });
+                requestAnimationFrame(animateCanvas);
+            }
+            animateCanvas();
         }
-        for(let i=0;i<80;i++) particles.push(new Particle());
-        function animateCanvas() {
-            ctx.clearRect(0,0,canvas.width,canvas.height);
-            particles.forEach(p => { p.update(); p.draw(); particles.forEach(p2 => { const d=Math.sqrt((p.x-p2.x)**2+(p.y-p2.y)**2); if(d<150){ctx.strokeStyle=`rgba(34,211,238,${0.1*(1-d/150)})`;ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();}}); });
-            requestAnimationFrame(animateCanvas);
-        }
-        animateCanvas();
     </script>
 </body>
 </html>
