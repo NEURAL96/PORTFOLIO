@@ -31,28 +31,34 @@
             font-family: 'Space Grotesk', sans-serif;
             overflow-x: hidden;
             min-height: 100vh;
-            perspective: 1000px; /* Essential for 3D flip */
         }
 
         /* --- CUSTOM CURSOR --- */
         .cursor-dot, .cursor-outline {
-            display: none; position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
-            border-radius: 50%; z-index: 9999; pointer-events: none;
+            display: none; position: fixed; top: 0; left: 0;
+            transform: translate3d(var(--cursor-x, -100px), var(--cursor-y, -100px), 0) translate(-50%, -50%);
+            border-radius: 50%; z-index: 30001; pointer-events: none; opacity: 0;
         }
         .cursor-dot { width: 8px; height: 8px; background-color: var(--neon); }
-        .cursor-outline { width: 40px; height: 40px; border: 1px solid var(--neon); transition: width 0.2s, height 0.2s; }
+        .cursor-outline {
+            width: 40px; height: 40px; border: 1px solid var(--neon);
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.24);
+            transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.16s, width 0.2s, height 0.2s, background 0.2s;
+        }
         body:hover .cursor-outline.hovered { width: 60px; height: 60px; background: rgba(34, 211, 238, 0.1); border-color: transparent; }
         @media (hover: hover) and (pointer: fine) {
-            * { cursor: none; }
             .cursor-dot, .cursor-outline { display: block; }
+            body.custom-cursor-ready, body.custom-cursor-ready * { cursor: none; }
+            body.custom-cursor-ready .cursor-dot, body.custom-cursor-ready .cursor-outline { opacity: 1; }
         }
 
         body.is-loading { overflow: hidden; }
+        body.is-loading nav, body.is-loading main { visibility: hidden; }
         .cinematic-loader {
             position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center;
             overflow: hidden; padding: 2rem; background: #050914; color: var(--text);
             opacity: 0; visibility: hidden; pointer-events: none;
-            transition: opacity 0.55s ease, visibility 0.55s ease;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
         }
         .cinematic-loader::before {
             content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -63,6 +69,11 @@
             background-size: auto, 42px 42px, 42px 42px;
             mask-image: linear-gradient(to bottom, transparent, black 24%, black 76%, transparent);
         }
+        .cinematic-loader::after {
+            content: ''; position: absolute; inset: -50% 0; pointer-events: none;
+            background: linear-gradient(transparent, rgba(34, 211, 238, 0.075), transparent);
+            transform: translateY(-45%); animation: loader-scan 3.2s ease-in-out infinite;
+        }
         .cinematic-loader.is-active { opacity: 1; visibility: visible; pointer-events: auto; }
         .cinematic-loader.is-exiting { opacity: 0; visibility: hidden; pointer-events: none; }
         .loader-skip {
@@ -71,26 +82,34 @@
             font: 500 0.72rem 'Fira Code', monospace; letter-spacing: 0.08em; text-transform: uppercase;
         }
         .loader-skip:hover, .loader-skip:focus-visible { color: var(--neon); border-color: var(--neon); outline: none; }
-        .loader-content { position: relative; z-index: 1; width: min(100%, 520px); text-align: center; }
-        .loader-network { width: min(240px, 65vw); height: auto; margin-bottom: 2.5rem; overflow: visible; }
+        .loader-content {
+            position: relative; z-index: 1; width: min(100%, 520px); text-align: center;
+            animation: loader-arrive 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+        .loader-network { width: min(240px, 65vw); height: auto; margin-bottom: 2.5rem; overflow: visible; animation: network-float 3.2s ease-in-out infinite; }
         .network-edge {
             fill: none; stroke: rgba(34, 211, 238, 0.42); stroke-width: 1.5;
             stroke-dasharray: 160; stroke-dashoffset: 160; animation: network-draw 0.9s ease forwards;
         }
+        .network-orbit { fill: none; stroke: rgba(34, 211, 238, 0.5); stroke-width: 0.8; stroke-dasharray: 2 7; transform-origin: 120px 60px; animation: network-orbit 12s linear infinite; }
         .network-node { fill: #081522; stroke: var(--neon); stroke-width: 2; animation: node-pulse 1.8s ease-in-out infinite alternate; }
         .network-core { fill: var(--neon); filter: drop-shadow(0 0 9px rgba(34, 211, 238, 0.9)); animation: core-pulse 1.25s ease-in-out infinite alternate; }
         .loader-kicker { color: var(--neon); font: 500 0.7rem 'Fira Code', monospace; letter-spacing: 0.24em; text-transform: uppercase; }
         .loader-title { margin-top: 1rem; font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -0.055em; }
         .loader-copy { margin-top: 1rem; color: var(--text-dim); font-size: 0.95rem; }
         .loader-track { width: min(300px, 75vw); height: 2px; margin: 2.5rem auto 0; overflow: hidden; background: rgba(255,255,255,0.12); }
-        .loader-track span { display: block; width: 0; height: 100%; background: var(--neon); box-shadow: 0 0 14px var(--neon); animation: loader-progress 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+        .loader-track span { display: block; width: 0; height: 100%; background: var(--neon); box-shadow: 0 0 14px var(--neon); animation: loader-progress 2.3s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+        @keyframes loader-scan { 50%, 100% { transform: translateY(145%); } }
+        @keyframes loader-arrive { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes network-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+        @keyframes network-orbit { to { transform: rotate(360deg); } }
         @keyframes network-draw { to { stroke-dashoffset: 0; } }
         @keyframes node-pulse { to { fill: var(--neon); filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.75)); } }
         @keyframes core-pulse { to { r: 10; opacity: 0.65; } }
         @keyframes loader-progress { to { width: 100%; } }
 
         /* --- CANVAS BG --- */
-        #neural-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.4; }
+        #neural-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.5; pointer-events: none; }
 
         /* --- SLIDING NAVIGATION --- */
         nav {
@@ -98,6 +117,7 @@
             display: flex; justify-content: space-between; align-items: center;
             z-index: 100; backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
         }
+        main { position: relative; z-index: 1; }
         .logo { font-weight: 700; font-size: 1.5rem; letter-spacing: -1px; color: white; text-decoration: none; }
         .logo span { color: var(--neon); }
         .nav-links { display: flex; gap: 2.5rem; list-style: none; position: relative; }
@@ -116,8 +136,15 @@
         /* --- HERO SECTION --- */
         .hero {
             min-height: 100vh; display: grid; grid-template-columns: 1fr 1.2fr;
-            align-items: center; padding: 0 5%; gap: 3rem; position: relative; padding-top: 80px;
+            align-items: center; padding: 0 5%; gap: 3rem; position: relative; padding-top: 80px; isolation: isolate;
         }
+        .hero::before {
+            content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+            background: radial-gradient(440px circle at var(--pointer-x, 50%) var(--pointer-y, 45%), rgba(34, 211, 238, 0.13), transparent 72%);
+            transition: opacity 0.25s ease;
+        }
+        .hero.has-pointer::before { opacity: 1; }
+        .hero > * { position: relative; z-index: 1; }
         .hero-left { display: flex; flex-direction: column; align-items: flex-start; }
         .hero-left .btn-group { justify-content: flex-start; }
         .hero-left h1 {
@@ -375,12 +402,14 @@
             }
         }
     </style>
+    <noscript><style>.cinematic-loader { display: none !important; } body.is-loading { overflow: auto !important; } body.is-loading nav, body.is-loading main { visibility: visible !important; }</style></noscript>
 </head>
-<body id="top">
-    <div class="cinematic-loader" id="cinematic-loader" role="region" aria-label="Portfolio loading intro" aria-live="polite">
+<body id="top" class="is-loading">
+    <div class="cinematic-loader is-active" id="cinematic-loader" role="region" aria-label="Portfolio loading intro" aria-live="polite">
         <button class="loader-skip" id="loader-skip" type="button">Skip intro</button>
         <div class="loader-content">
             <svg class="loader-network" viewBox="0 0 240 120" aria-hidden="true">
+                <circle class="network-orbit" cx="120" cy="60" r="48"/>
                 <path class="network-edge" d="M20 22 C65 22 72 60 120 60"/>
                 <path class="network-edge" d="M20 60 H120"/>
                 <path class="network-edge" d="M20 98 C65 98 72 60 120 60"/>
@@ -690,14 +719,17 @@
             window.setTimeout(() => cinematicLoader.remove(), 650);
         }
 
-        const loaderSafetyTimer = window.setTimeout(dismissLoader, reducedMotion ? 700 : 2600);
+        const loaderSafetyTimer = window.setTimeout(dismissLoader, reducedMotion ? 5000 : 6500);
         document.body.classList.add('is-loading');
         loaderSections.forEach((section) => section.setAttribute('inert', ''));
         cinematicLoader.classList.add('is-active');
         document.getElementById('loader-skip').addEventListener('click', dismissLoader);
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !loaderDismissed) dismissLoader();
+        });
         window.addEventListener('load', () => {
             if (loaderDismissed) return;
-            const minimumDuration = reducedMotion ? 250 : 1250;
+            const minimumDuration = reducedMotion ? 1800 : 2200;
             loaderMinimumTimer = window.setTimeout(
                 dismissLoader,
                 Math.max(0, minimumDuration - (performance.now() - loaderStartTime))
@@ -789,12 +821,35 @@
         const cursorDot = document.querySelector('.cursor-dot');
         const cursorOutline = document.querySelector('.cursor-outline');
         const hoverTargets = document.querySelectorAll('.hover-target');
-        window.addEventListener('mousemove', (e) => {
-            cursorDot.style.left = e.clientX + 'px';
-            cursorDot.style.top = e.clientY + 'px';
-            cursorOutline.style.left = e.clientX + 'px';
-            cursorOutline.style.top = e.clientY + 'px';
+        const hero = document.querySelector('.hero');
+        const pointerPosition = { x: -1000, y: -1000, active: false };
+        const supportsCustomCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        window.addEventListener('pointermove', (event) => {
+            if (event.pointerType !== 'mouse') return;
+            pointerPosition.x = event.clientX;
+            pointerPosition.y = event.clientY;
+            pointerPosition.active = true;
+            if (supportsCustomCursor) {
+                document.body.classList.add('custom-cursor-ready');
+                document.body.style.setProperty('--cursor-x', `${event.clientX}px`);
+                document.body.style.setProperty('--cursor-y', `${event.clientY}px`);
+            }
+            const heroBounds = hero.getBoundingClientRect();
+            if (event.clientX >= heroBounds.left && event.clientX <= heroBounds.right && event.clientY >= heroBounds.top && event.clientY <= heroBounds.bottom) {
+                hero.style.setProperty('--pointer-x', `${event.clientX - heroBounds.left}px`);
+                hero.style.setProperty('--pointer-y', `${event.clientY - heroBounds.top}px`);
+                hero.classList.add('has-pointer');
+            } else {
+                hero.classList.remove('has-pointer');
+            }
         });
+        function resetPointer() {
+            pointerPosition.active = false;
+            document.body.classList.remove('custom-cursor-ready');
+            hero.classList.remove('has-pointer');
+        }
+        window.addEventListener('pointerleave', resetPointer);
+        window.addEventListener('blur', resetPointer);
         hoverTargets.forEach(el => {
             el.addEventListener('mouseenter', () => cursorOutline.classList.add('hovered'));
             el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hovered'));
@@ -832,20 +887,31 @@
         // --- NEURAL CANVAS ---
         const canvas = document.getElementById('neural-canvas');
         const ctx = canvas.getContext('2d');
-        if (ctx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const canvasReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (ctx) {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
             const particles = [];
-            function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-            window.addEventListener('resize', resizeCanvas); resizeCanvas();
             class Particle {
                 constructor() { this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.vx=(Math.random()-0.5)*0.5; this.vy=(Math.random()-0.5)*0.5; this.size=Math.random()*2; }
                 update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1; }
                 draw() { ctx.fillStyle='rgba(34,211,238,0.5)'; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill(); }
             }
             for(let i=0;i<80;i++) particles.push(new Particle());
-            function animateCanvas() {
+            function resizeCanvas() {
+                const previousWidth = canvas.width;
+                const previousHeight = canvas.height;
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                particles.forEach((particle) => {
+                    particle.x *= canvas.width / previousWidth;
+                    particle.y *= canvas.height / previousHeight;
+                });
+            }
+            function drawCanvas() {
                 ctx.clearRect(0,0,canvas.width,canvas.height);
                 particles.forEach((particle, index) => {
-                    particle.update();
+                    if (!canvasReducedMotion) particle.update();
                     particle.draw();
                     for (let nextIndex = index + 1; nextIndex < particles.length; nextIndex++) {
                         const next = particles[nextIndex];
@@ -859,9 +925,24 @@
                             ctx.stroke();
                         }
                     }
+                    if (pointerPosition.active) {
+                        const distanceToPointer = Math.hypot(particle.x - pointerPosition.x, particle.y - pointerPosition.y);
+                        if (distanceToPointer < 180) {
+                            ctx.strokeStyle = `rgba(34,211,238,${0.28 * (1 - distanceToPointer / 180)})`;
+                            ctx.beginPath();
+                            ctx.moveTo(particle.x, particle.y);
+                            ctx.lineTo(pointerPosition.x, pointerPosition.y);
+                            ctx.stroke();
+                        }
+                    }
                 });
-                requestAnimationFrame(animateCanvas);
             }
+            function animateCanvas() {
+                drawCanvas();
+                if (!canvasReducedMotion) requestAnimationFrame(animateCanvas);
+            }
+            window.addEventListener('resize', () => { resizeCanvas(); if (canvasReducedMotion) drawCanvas(); });
+            resizeCanvas();
             animateCanvas();
         }
     </script>
